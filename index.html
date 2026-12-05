@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Skin Disease Detector</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin-top: 50px;
+            background: #f4f4f4;
+        }
+        .box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+        button {
+            padding: 10px 20px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+        img {
+            width: 200px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>🧠 Skin Disease Detection</h2>
+
+    <input type="file" id="imageInput"><br>
+    <img id="preview" />
+
+    <br>
+    <button onclick="predict()">Predict</button>
+
+    <h3 id="result"></h3>
+</div>
+
+<script>
+function predict() {
+    let fileInput = document.getElementById("imageInput");
+    let file = fileInput.files[0];
+
+    if (!file) {
+        alert("Please upload an image!");
+        return;
+    }
+
+    // Show preview
+    let reader = new FileReader();
+    reader.onload = function(e) {
+        document.getElementById("preview").src = e.target.result;
+    }
+    reader.readAsDataURL(file);
+
+    let formData = new FormData();
+    formData.append("file", file);
+
+    fetch("http://127.0.0.1:5000/predict", {
+        method: "POST",
+        body: formData
+    })
+    
+.then(async res => {
+    const data = await res.json();
+
+    // Check if Flask returned an error
+    if (!res.ok || data.error) {
+        document.getElementById("result").innerHTML =
+            "❌ Error: " + (data.error || "Something went wrong.");
+
+        return;
+    }
+
+    // Display prediction
+    document.getElementById("result").innerHTML =
+        "Prediction: " + data.prediction + "<br>" +
+        "Confidence: " + data.confidence.toFixed(2) + "%<br><br>" +
+        "Info: " + data.info;
+})
+.catch(err => {
+    document.getElementById("result").innerHTML =
+        "❌ Server connection error. Please try again.";
+
+    console.log(err);
+});
+}
+</script>
+
+</body>
+</html>
