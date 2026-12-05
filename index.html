@@ -60,34 +60,31 @@ function predict() {
     let formData = new FormData();
     formData.append("file", file);
 
-    fetch("http://127.0.0.1:5000/predict", {
+    fetch("/predict", {
         method: "POST",
         body: formData
     })
-    
-.then(async res => {
-    const data = await res.json();
+    .then(async res => {
+        const data = await res.json();
 
-    // Check if Flask returned an error
-    if (!res.ok || data.error) {
+        // Check if Flask returned an error
+        if (!res.ok || data.error) {
+            document.getElementById("result").innerHTML =
+                "❌ Error: " + (data.error || "Something went wrong.");
+            return;
+        }
+
+        // Display prediction
         document.getElementById("result").innerHTML =
-            "❌ Error: " + (data.error || "Something went wrong.");
-
-        return;
-    }
-
-    // Display prediction
-    document.getElementById("result").innerHTML =
-        "Prediction: " + data.prediction + "<br>" +
-        "Confidence: " + data.confidence.toFixed(2) + "%<br><br>" +
-        "Info: " + data.info;
-})
-.catch(err => {
-    document.getElementById("result").innerHTML =
-        "❌ Server connection error. Please try again.";
-
-    console.log(err);
-});
+            "Prediction: " + data.prediction + "<br>" +
+            "Confidence: " + data.confidence.toFixed(2) + "%<br><br>" +
+            "Info: " + data.info;
+    })
+    .catch(err => {
+        document.getElementById("result").innerHTML =
+            "❌ Server connection error. Please try again.";
+        console.log(err);
+    });
 }
 </script>
 
